@@ -20,7 +20,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     outputs:
-      artifact_name: ${{ steps.upload.outputs.artifact_name }}
+      artifact_name: ${{ steps.naming.outputs.artifact_name }}
     steps:
       - name: 检出代码
         uses: actions/checkout@v7
@@ -28,18 +28,23 @@ jobs:
       - name: 配置 Pages
         uses: actions/configure-pages@v6
 
+      - name: 生成 artifact 名
+        id: naming
+        # 每次运行用独立名字，避免重跑时出现同名 artifact。
+        # 注意：upload-pages-artifact 只输出 artifact_id，没有 artifact_name，
+        # 所以名字必须自己算好，上传和发布两边共用同一个值。
+        run: echo "artifact_name=github-pages-${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+
       - name: 确认 site 目录内容
         run: ls -la ./site
 
       - name: 打包 site 目录
-        id: upload
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./site
           # v4 起默认不含点文件，.nojekyll 必须显式带上
           include-hidden-files: true
-          # 每次运行用独立名字，避免重跑时出现同名 artifact
-          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ${{ steps.naming.outputs.artifact_name }}
 
   # 第二步：发布
   deploy:
@@ -49,8 +54,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      # GitHub 已知 bug：上传后立刻查询可能查到 0 个 artifact（deploy-pages issue #451）。
-      # 所以这里失败不立刻中止，退避后重试；只重试发布，不重传 artifact。
+      # 兜底：极少数情况下上传后立刻查询会查不到（deploy-pages issue #451）。
+      # 失败不立刻中止，退避后重试；只重试发布，不重传 artifact。
       - name: 发布
         id: deployment
         uses: actions/deploy-pages@v5
@@ -96,6 +101,7 @@ jobs:
       - name: 汇总结果
         if: always()
         run: |
+          echo "使用的 artifact 名: ${{ needs.build.outputs.artifact_name }}"
           echo "首次:   ${{ steps.deployment.outcome }}"
           echo "重试1:  ${{ steps.deployment_retry_1.outcome }}"
           echo "重试2:  ${{ steps.deployment_retry_2.outcome }}"
