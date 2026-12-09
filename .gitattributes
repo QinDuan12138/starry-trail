@@ -1,0 +1,6 @@
+* text=auto
+*.enc -text
+*.png -text
+*.jpg -text
+*.jpeg -text
+*.webp -text

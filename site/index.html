@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>我们的足迹</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21.02 7 14.14 2 9.27l7.1-1.01z' fill='%23ffd76a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 解锁页 -->
+<div id="lock">
+  <form id="lockForm" class="lock-card" autocomplete="off">
+    <div class="lock-star" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21.02 7 14.14 2 9.27l7.1-1.01z" fill="#ffd76a"/></svg>
+    </div>
+    <h1>我们的足迹</h1>
+    <p class="lock-sub">输入口令，在你的浏览器里解锁</p>
+    <input id="pw" type="password" placeholder="口令" autocomplete="current-password" required>
+    <button type="submit" id="unlockBtn">解锁</button>
+    <p id="lockMsg" class="lock-msg" role="status"></p>
+    <p class="lock-foot">口令只在本地解密使用，不会发送到任何服务器。</p>
+  </form>
+</div>
+
+<!-- 主体 -->
+<div id="app" hidden>
+  <aside id="side">
+    <button id="sideToggle" class="side-toggle" aria-label="展开或收起时间轴">
+      <svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>时间轴</span>
+    </button>
+
+    <header class="side-head">
+      <h2 id="title">我们的足迹</h2>
+      <p id="stats" class="stats"></p>
+    </header>
+
+    <div class="controls">
+      <div class="seg" role="group" aria-label="底图">
+        <button id="baseMapBtn" class="seg-btn on" data-base="map">暗色地图</button>
+        <button id="baseStarBtn" class="seg-btn" data-base="star">纯星空</button>
+      </div>
+      <button id="lineBtn" class="chip on" title="按时间顺序连接足迹">轨迹线</button>
+      <button id="lockBtn" class="chip" title="清除内存中的数据并回到解锁页">锁定</button>
+    </div>
+
+    <div id="tags" class="tags"></div>
+
+    <div id="timeline" class="timeline"></div>
+  </aside>
+
+  <main id="mapWrap">
+    <div id="map"></div>
+    <div id="sampleBanner" class="sample-banner" hidden>当前显示的是示例数据</div>
+  </main>
+</div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/supercluster.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

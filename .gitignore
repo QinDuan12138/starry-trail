@@ -1,0 +1,5 @@
+footprints.json
+photos/
+.verify/
+node_modules/
+*.tgz
