@@ -147,7 +147,7 @@
     var cities = {}, n = 0;
     FPS.forEach(function (f) { cities[f.city] = 1; n++; });
     var stats = n + ' 个瞬间 · ' + Object.keys(cities).length + ' 座城市';
-    if (T0) stats += ' · 在一起第 ' + dayIndex(todayStr()) + ' 天';
+    if (T0) stats += ' · 相识第 ' + dayIndex(todayStr()) + ' 天';
     $('#stats').textContent = stats;
 
     $('#lock').hidden = true;
@@ -357,7 +357,7 @@
       ? '<div class="pop-photos" id="popPhotos"><span class="loading">照片解密中…</span></div>'
       : '';
     return '<div class="pop">' +
-      '<div class="pop-date">' + esc(fp.date) + (T0 ? ' · 在一起第 ' + dayIndex(fp.date) + ' 天' : '') + '</div>' +
+      '<div class="pop-date">' + esc(fp.date) + (T0 ? ' · 相识第 ' + dayIndex(fp.date) + ' 天' : '') + '</div>' +
       '<div class="pop-title">' + esc(fp.title) + '</div>' +
       '<div class="pop-place">' + esc(fp.city) + ' · ' + esc(fp.place) + '</div>' +
       (fp.desc ? '<p class="pop-desc">' + esc(fp.desc) + '</p>' : '') +

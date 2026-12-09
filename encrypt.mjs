@@ -6,10 +6,12 @@
  * 之后把 site/ 整个上传到 Cloudflare Pages / GitHub Pages 即可。
  *
  * 用法：
- *   FP_PASSWORD='你的口令' node encrypt.mjs
+ *   node encrypt.mjs                       # 推荐：交互输入口令两遍，不留 shell 历史
  *   node encrypt.mjs --fuzz 300            # 坐标随机偏移 300 米（防精确定位）
- *   node encrypt.mjs --password 你的口令    # 也可以直接传（会留在 shell 历史里，不推荐）
+ *   FP_PASSWORD='你的口令' node encrypt.mjs # 写进环境变量（会留在 shell 历史里）
+ *   node encrypt.mjs --password 你的口令    # 也可以直接传（同样会留在历史里，不推荐）
  *
+ * 口令要求：至少 8 位。忘了口令 = 数据永远解不开，明文 footprints.json 一定要留一份。
  * 加密参数（网页端解密时必须一致，改了要重新加密）：
  *   PBKDF2-SHA256 迭代 210000 次 -> AES-256-GCM，tag 拼在密文末尾
  */
@@ -43,16 +45,29 @@ const dataPath = path.resolve(ROOT, arg('in') || 'footprints.json');
 
 function askPassword(q) {
   return new Promise((resolve) => {
+    const tty = process.stdin.isTTY;
     const rl = readline.createInterface({
       input: process.stdin,
       output: process.stdout,
+      terminal: tty,
     });
+    if (tty) {
+      // 关闭回显，只显示星号，避免口令留在屏幕上
+      const write = rl._writeToOutput.bind(rl);
+      rl._writeToOutput = function (s) {
+        if (s.includes(q)) write(s);
+        else write('*');
+      };
+    }
     rl.question(q, (a) => {
       rl.close();
+      process.stdout.write('\n');
       resolve(a);
     });
   });
 }
+
+const WEAK = /^(12345678|password|qwertyui|abcd1234|11111111|00000000|iloveyou|admin123)$/i;
 
 /* ---------- 坐标模糊（确定性：同一条数据每次加密偏移量相同） ---------- */
 function hashStr(s) {
@@ -106,11 +121,31 @@ function encrypt(plainBuf, password) {
 }
 
 /* ---------- 主流程 ---------- */
-const password =
-  arg('password') || process.env.FP_PASSWORD || (await askPassword('请输入加密口令（输入时会显示，注意周围环境）：'));
+const fromArg = arg('password') || process.env.FP_PASSWORD;
+let password;
+if (fromArg) {
+  password = fromArg;
+} else {
+  // 交互输入两遍，防止打错（口令错了数据就永远解不开）
+  password = await askPassword('请输入加密口令（至少 8 位，输入时只显示星号）：');
+  if (password.length >= 8) {
+    const again = await askPassword('再输一遍确认：');
+    if (again !== password) {
+      console.error('两次输入不一致，已退出，未改动任何文件。');
+      process.exit(1);
+    }
+  }
+}
 
 if (!password || password.length < 8) {
-  console.error('口令至少 8 位，已退出。');
+  console.error(
+    `口令至少 8 位（当前 ${password ? password.length : 0} 位），已退出，未改动任何文件。\n` +
+      '建议用一句你们俩才知道的话，比如「2026年10月31日松山湖」。'
+  );
+  process.exit(1);
+}
+if (WEAK.test(password)) {
+  console.error('这个口令太常见了，换一个，已退出。');
   process.exit(1);
 }
 
