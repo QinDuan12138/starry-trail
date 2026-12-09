@@ -3,3 +3,9 @@ photos/
 .verify/
 node_modules/
 *.tgz
+
+# 说明文档和明文数据都只留本地，不进仓库
+README
+README.md
+footprints.json
+photos/
